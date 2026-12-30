@@ -42,7 +42,7 @@ YOLOPCB 是一个在真实 EDA 环境中运行的 PCB 全流程自动设计平�
 | STM32F103 最小系统板 | 24 器件 / 45 网络 | 45/45 通过 | 0 焊盘重叠；晶振对称；排针净空 32.9mil | 45/45 布通；GND 铺铜；54 过孔 | 36.2×67.8mm；300 段走线；DRC 零违规 |
 | ESP32-C6 最小系统板 | 15 器件 / 28 网络 | 28/28 通过 | 板框 65.9×48.5mm；无小于 12mil 间隙 | 14/14 信号网连通；GND 孤岛 = 1 | 204 段走线 / 82 过孔；DRC 零违规 |
 
-> 以上为嘉立创EDA专业版路径（AIC 2026 参赛版本）实测数据；KiCad 10 路径已完成 26 器件 / 23 网络 / 88 引脚最小系统板的全链路验证，0 未连接、0 DRC 错误，3 条装配 / 丝印告警收尾中。
+> 以上为嘉立创EDA专业版路径实测数据；KiCad 10 路径已完成 26 器件 / 23 网络 / 88 引脚最小系统板的全链路验证，0 未连接、0 DRC 错误，3 条装配 / 丝印告警收尾中。
 
 <p align="center">
   <img src="docs/assets/stm32-board.png" width="330" alt="YOLOPCB 产出的 STM32F103C8T6 最小系统板">
@@ -64,7 +64,7 @@ scripts/      启动与发布打包脚本
 docs/         技术报告与架构图
 ```
 
-算法引擎与桌面宿主以 Python 为主，智能体编排以 Node.js 为主。详细引擎说明见 [`engine/README.md`](engine/README.md) 与 [`engine/docs/kicad-engine.md`](engine/docs/kicad-engine.md)，技术报告见 [`docs/YOLOPCB-技术报告-2026AIC.pdf`](docs/YOLOPCB-技术报告-2026AIC.pdf)。
+算法引擎与桌面宿主以 Python 为主，智能体编排以 Node.js 为主。详细引擎说明见 [`engine/README.md`](engine/README.md) 与 [`engine/docs/kicad-engine.md`](engine/docs/kicad-engine.md)，技术设计与实现报告见 [`docs/YOLOPCB-技术设计与实现报告.pdf`](docs/YOLOPCB-技术设计与实现报告.pdf)。
 
 ## 开源状态
 
