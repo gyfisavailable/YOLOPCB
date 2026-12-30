@@ -1,0 +1,15 @@
+# runtime & local data
+runtime/
+workspace/
+evidence/
+node_modules/
+release/
+dist/
+*.pyc
+__pycache__/
+*.pyo
+*.sqlite3
+*.db
+*.log
+.DS_Store
+.env

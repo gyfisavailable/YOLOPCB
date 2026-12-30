@@ -1,0 +1,5 @@
+﻿YOLOPCB · Windows x64 便携版
+
+将整个 ZIP 解压到本机可写的短路径，例如 D:\YOLOPCB，双击“启动 YOLOPCB.cmd”。
+首次启动会创建空白工程。要使用在线模型，请在“模型与设置”中选择服务并填写自己的 API Key。
+工程、会话和设置保存在 workspace 中。转发给别人时请使用原始 ZIP。

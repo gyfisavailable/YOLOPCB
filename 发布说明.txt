@@ -1,0 +1,61 @@
+YOLOPCB 便携版发布说明
+======================
+
+版本：2026-11-24（基于 package.json 0.1.0，未改版本号）
+平台：Windows x64，免安装
+
+启动
+----
+把整个目录解压到本机可写的短路径（例如 D:\YOLOPCB），双击「启动 YOLOPCB.cmd」。
+首次启动会创建一个空白工程。要用在线模型，请在「模型与设置」里选服务并填自己的 API Key。
+工程、会话、设置都在 workspace 目录里；转发给别人时请用原始 ZIP，不要带上自己的 workspace。
+
+本版主要变化
+------------
+原理图
+  * 原理图改为由网表生成（build_schematic）：匹配 KiCad 符号 → A4 布局 → 每脚压网络标签
+    → 未用脚打 NC → 未被驱动的电源网补 PWR_FLAG → 写 .kicad_sch → 导出网表逐连接比对。
+  * 支持 design.json ⇄ .net 互转（cli.py netlist），网表里的 lib_id 会保留。
+
+布局（engine v05）
+  * 修好"分区没写 CORE 时主芯片被抽走"导致外围件围着电容排一行的问题：改为主芯片所在区整体作核心。
+  * 占位边界改用封装自带的 courtyard（seed 里的 crt 字段），不再按封装名猜本体尺寸；
+    没有 courtyard 的封装自动退回旧算法。DXF 级重叠告警随之清零。
+  * zones.json 支持第三种写法 {"groups": [...], "layout": "row|grid", "cols": n, "matrix": [r,c], "pitch": mil}：
+    每个 group 先各自成簇（主力件放第一个），再拼成一行或矩阵，整块作为一个刚体参与后续布局。
+  * 组块以主力件为对齐基准，间距取 10mil 整数倍，按键/LED 排出来等距共线。
+  * 修好 refit 重建板模型时焊盘坐标系错位导致的板框虚大。
+  * 没有芯片的板子（纯阻容、纯按键）不再报 ValueError：v04/v05 都会退化为"焊盘最多者"当骨架。
+
+流程
+  * 方案阶段同时产出 design.json 与 zones.json（分区属于电路设计）。
+  * 布局交接后会停下来等确认：回「继续」才进布线，回别的意见自动退回布局重做。
+  * 设计源文本（design.json / board.net / zones.json / route_cfg.json）任何阶段都可直接改；
+    .kicad_pcb / .kicad_sch 等 EDA 文档只能通过设计工具修改。改网表会让原理图及之后阶段作废，
+    改分区只让布局及之后阶段作废。
+
+运行库兼容（本版补丁）
+  * kipy 客户端是按 KiCad API 10.0.6 生成的，而本包内 pcbnew 是 10.0.8；
+    10.0.7 起新增的 kiapi.board.types.ReferencePoint 会让 get_footprints()/get_selection() 整批解包失败，
+    从而 read_board 拿不到 revision、布局工具无法提交。
+    已在客户端侧容错：未知类型跳过并记录，read_board 返回里会出现 skippedItemTypes。
+    根治仍是把 runtime/python-deps/kipy 换成与 pcbnew 同源生成的版本。
+  * 对话界面不再每次新消息都强制滚到底：只有当前已贴底（<120px）时才跟随，往上翻历史不会被拽走。
+
+已知限制
+--------
+* 原理图单页 A4；多单元符号按 unit 1 处理；手改原理图会在下次重建时被覆盖（改网表）。
+* v05 的组块排布适合按键/LED 等低速重复件；高速信号仍应走"贴引脚就近"的默认逻辑。
+* 布局/布线引擎是启发式的，结果需要人看一眼，不是签核级 DRC 替代品。
+
+目录结构
+--------
+agent/        Node 侧助手（worker、工具、阶段机、技能）
+desktop/      Python/wx 宿主（窗口、WebView、KiCad 会话、设计同步、引擎调用）
+dist/         对话界面构建产物
+engine/       移植来的布局/布线/原理图引擎与 CLI
+runtime/      KiCad 运行库、Node、WebView2、Python 依赖（kipy 含本版补丁）
+integrations/ 集成脚本
+scripts/      启动脚本、建工程脚本
+workspace/    运行时生成：工程、会话、设置、缓存（本包里不包含）
+evidence/     运行时生成：日志（本包里不包含）
